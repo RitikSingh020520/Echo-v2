@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo</title>
+<link rel="icon" href="/static/echo-mark.svg">
+<link rel="stylesheet" href="/static/echo.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <img src="/static/echo-mark.svg" alt="" class="mark">
+      <div><h1>ECHO</h1><span>PERSONAL AI ASSISTANT</span></div>
+    </div>
+    <div class="clock"><b id="time">--:--</b><span id="date"></span></div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <nav class="rail" id="rail">
+    <button data-page="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-page="tasks"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M4 5h3M4 12h3M4 19h12"/></svg>Tasks<i id="tasksBadge" hidden></i></button>
+    <button data-page="memory"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-4 10.5V17h8v-3.5A6 6 0 0 0 12 3zM9 21h6"/></svg>Memory</button>
+    <button data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button>
+  </nav>
+
+  <div id="approvals"></div>
+  <div id="toasts"></div>
+
+  <main>
+    <!-- HOME -->
+    <section id="page-home" class="page on">
+      <div class="col left">
+        <div class="card assistant">
+          <h2>YOUR ASSISTANT</h2>
+          <div class="who">
+            <div class="avatar"><img src="/static/echo-mark.svg" alt=""></div>
+            <div><b>ECHO</b><div class="state"><i id="dot"></i><span id="stateText">Offline</span></div></div>
+          </div>
+          <p class="quote" id="lastReply">“Bolo ya likho — main sun raha hoon.”</p>
+        </div>
+        <div class="card">
+          <h2>QUICK ACTIONS</h2>
+          <div class="actions" id="actions"></div>
+        </div>
+        <div class="card">
+          <h2>ROUTINES</h2>
+          <div class="shortcuts" id="shortcuts"></div>
+        </div>
+      </div>
+
+      <div class="col center">
+        <div class="orbwrap">
+          <canvas id="orb" width="900" height="420"></canvas>
+          <button id="micBtn" class="mic" aria-label="Mic on/off" title="Mic on / off">
+            <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <div class="pill" id="pill">Mic off</div>
+        </div>
+        <div class="feed" id="feed" aria-live="polite"></div>
+        <form id="cmd" class="cmd" autocomplete="off">
+          <button type="button" id="stopBtn" class="ghost" title="Scroll / bolna roko">■ Stop</button>
+          <input id="cmdInput" placeholder="Bolo “Echo, …” ya yahan likho — Hinglish / English" maxlength="2000">
+          <button type="submit" class="go">Send</button>
+        </form>
+      </div>
+
+      <div class="col right">
+        <div class="card">
+          <h2>SYSTEM STATUS</h2>
+          <div class="meters" id="meters"></div>
+        </div>
+        <div class="card">
+          <h2>TODAY'S OVERVIEW</h2>
+          <div class="overview">
+            <div class="bigdate"><b id="dayNum">--</b><span id="dayName"></span></div>
+            <ul id="overview"></ul>
+          </div>
+        </div>
+        <div class="card voiceinfo">
+          <h2>VOICE</h2>
+          <ul id="voiceInfo"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section id="page-tasks" class="page">
+      <div class="wide">
+        <h2 class="ptitle">Background tasks</h2>
+        <p class="hint">Lamba kaam do — Echo chupchaap background me karega (web research, files ka kaam, summary). Khatam hone par batayega.</p>
+        <form id="taskForm" class="cmd"><input id="taskInput" placeholder="Jaise: 'AI news pe 5 points ka summary banao aur save karo'"><button class="go">Start</button></form>
+        <div id="taskList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- MEMORY -->
+    <section id="page-memory" class="page">
+      <div class="wide">
+        <h2 class="ptitle">What Echo knows about you</h2>
+        <p class="hint">Echo baatcheet se khud seekhta hai (“auto”) aur jo tum bolte ho (“you”) wo yaad rakhta hai. Kuch galat ho to hata do.</p>
+        <h3>Facts</h3><div id="facts" class="list"></div>
+        <h3>Routines</h3><div id="routines" class="list"></div>
+        <h3>Aliases (apne naam)</h3><div id="aliases" class="list"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="page-settings" class="page">
+      <div class="wide grid2">
+        <div class="card">
+          <h2>CONNECTIONS</h2>
+          <ul class="kv" id="conn"></ul>
+          <p class="hint">Keys .env file me rehti hain, yahan kabhi nahi dikhti.</p>
+        </div>
+        <div class="card">
+          <h2>MY VOICE (SPEAKER LOCK)</h2>
+          <p id="lockText" class="hint"></p>
+          <div class="row"><button id="enrollBtn" class="go">Register my voice</button><button id="resetVoice" class="ghost">Reset</button></div>
+          <label class="slider">Strictness <output id="thrOut">0.50</output>
+            <input type="range" id="thr" min="0.25" max="0.8" step="0.01"></label>
+          <div class="row"><button id="thrAuto" class="ghost" type="button">Auto (recommended)</button></div>
+          <p class="hint">Auto mode tumhari apni awaaz se limit nikalta hai. Agar kabhi tumhe reject kare to neeche Heard Log me 'Ye meri thi' dabao: Echo usse seekhta hai aur agli baar pehchanega.</p>
+          <div id="enrollBox" class="enroll" hidden></div>
+        </div>
+        <div class="card">
+          <h2>LISTENING</h2>
+          <div class="seg" id="modeSeg"><button data-mode="wake">Wake word “Echo”</button><button data-mode="always">Always listen</button></div>
+          <label class="check"><input type="checkbox" id="speakToggle"> Voice se jawab do</label>
+        </div>
+        <div class="card">
+          <h2>HEARD LOG</h2>
+          <ul class="log" id="heard"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="showDlg"><h3 id="showTitle"></h3><pre id="showBody"></pre><form method="dialog"><button class="go">Close</button></form></dialog>
+</div>
+<script src="/static/echo.js"></script>
+</body>
+</html>

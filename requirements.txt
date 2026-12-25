@@ -1,0 +1,22 @@
+# Core
+requests>=2.31
+python-dotenv>=1.0
+fastapi>=0.110
+uvicorn>=0.29
+websockets>=12
+numpy>=1.26
+psutil>=5.9
+
+# Mic + sirf-meri-awaaz (torch NAHI chahiye)
+sounddevice>=0.4.6
+sherpa-onnx>=1.10
+
+# Laptop control + tray
+pyautogui>=0.9.54
+Pillow>=10.0
+pystray>=0.19
+send2trash>=1.8
+pycaw>=20240210; sys_platform == "win32"
+comtypes>=1.4; sys_platform == "win32"
+
+# Optional (YouTube ka pehla video sahi dhundhne ke liye): yt-dlp
